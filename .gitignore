@@ -1,0 +1,14 @@
+# raw RFSD parquet (huge — download from source, see src/extract_rfsd.py)
+*.parquet
+rfsd_cache/
+data/raw/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.build_venv/
+.ipynb_checkpoints/
+
+# os
+.DS_Store
