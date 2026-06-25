@@ -1,83 +1,72 @@
-# Financial Distress & Early Warning in Russian Construction (RFSD)
+# Финансовый стресс и раннее предупреждение в строительной отрасли РФ (RFSD)
 
-Reproducible analysis of financial distress among the **15 largest Moscow-region
-construction developers, 2015–2024**, built on the open **Russian Financial
-Statements Database (RFSD)**. A 5-indicator early-warning system (EWS), a Chow
-structural-break test, and an ARIMA + Monte-Carlo revenue forecast — all recomputed
-from real RSBU statements, nothing hard-coded.
+Воспроизводимый анализ финансового стресса **15 крупнейших застройщиков Москвы и области
+за 2015–2024**, построенный на открытой базе РСБУ-отчётности **RFSD (Russian Financial
+Statements Database)**. Система раннего предупреждения (EWS) из 5 индикаторов, тест Чоу на
+структурные сломы и прогноз выручки ARIMA + Монте-Карло — всё считается из реальной
+отчётности, ничего не зашито в код руками.
 
-> Grew out of my bachelor thesis (Plekhanov Russian University of Economics):
-> *"Statistical Analysis and Forecasting of the Financial Condition of Enterprises
-> under Economic Instability."* This repo is the cleaned, reproducible core.
+> Проект вырос из моей выпускной работы (РЭУ им. Г.В. Плеханова):
+> «Статистический анализ и прогнозирование финансового состояния предприятий в условиях
+> экономической нестабильности». Это её очищенное, воспроизводимое ядро.
 
 ---
 
-## Why this is interesting (the finding)
+## В чём суть (главный вывод)
 
-Classic Russian solvency norms (current ratio ≥ 1.5, autonomy ≥ 0.3, leverage ≤ 3)
-**systematically misclassify construction developers as distressed** — because the
-sector runs on project finance and escrow, not equity. In our panel, **autonomy is
-breached by ~100% of firms every year** and the current ratio by ~85%. Taken at face
-value, a textbook EWS would scream "crisis" in every single year.
+Классические российские нормативы платёжеспособности (текущая ликвидность ≥ 1.5, автономия
+≥ 0.3, финансовый рычаг ≤ 3) **систематически записывают застройщиков в «кризисные»** —
+потому что отрасль работает на проектном финансировании и эскроу, а не на собственном
+капитале. В нашей панели **норматив автономии нарушают ~100% компаний каждый год**, текущей
+ликвидности — около 85%. Если верить им буквально, наивная EWS «кричала бы кризис» каждый
+год без исключения.
 
-So the useful signal is **not the level but the structural shift**. A Chow test on
-pooled profitability (ROA) locates a **significant break in 2018–2020**
-(F ≈ 3.5, p < 0.04) — matching the 2019 escrow/214-FZ reform and the 2020 shock,
-*not* the years a naïve EWS would flag. That gap between "norm-breach base rate" and
-"real regime change" is the point of the project.
+Поэтому полезен **не уровень, а структурный сдвиг**. Тест Чоу на агрегированной
+рентабельности активов (ROA) находит **значимый слом в 2018–2020**
+(F ≈ 3.5, p < 0.04) — это совпадает с реформой эскроу-счетов / 214-ФЗ (2019) и шоком 2020,
+а *не* с теми годами, на которые указывал бы наивный индикатор. Этот зазор между «базовой
+частотой нарушений норматива» и «реальной сменой режима» — и есть смысл проекта.
 
-## Headline results
+## Ключевые результаты
 
-| Result | Value |
+| Результат | Значение |
 |---|---|
-| Panel | 15 firms · 2015–2024 · 137 firm-years (OKVED 41/42/43) |
-| Autonomy norm (Kavt < 0.3) breach rate | ~92–100% every year |
-| Strongest structural break (Chow, pooled ROA) | **2018**, F = 3.45, p = 0.035 |
-| Velesstroy revenue forecast — walk-forward backtest | **MAPE 27.2%** (thesis: 26.1%) |
-| Velesstroy one-step forecast (bootstrap, B=10k) | **158 bn RUB**, 95% CI 115–212 |
-| Monte-Carlo median 2025–2026 (10k sims) | 171 → 173 bn RUB |
+| Панель | 15 компаний · 2015–2024 · 137 наблюдений «фирма-год» (ОКВЭД 41/42/43) |
+| Частота нарушения норматива автономии (Кавт < 0.3) | ~92–100% каждый год |
+| Сильнейший структурный слом (тест Чоу, агрег. ROA) | **2018**, F = 3.45, p = 0.035 |
+| Прогноз выручки «Велесстрой» — walk-forward бэктест | **MAPE 27.2%** (в ВКР: 26.1%) |
+| Прогноз на 1 год (бутстреп, B=10k) | **158 млрд ₽**, 95% ДИ 115–212 |
+| Медиана Монте-Карло на 2025–2026 (10k симуляций) | 171 → 173 млрд ₽ |
 
-Full numbers and tables: [`reports/results.md`](reports/results.md).
+Полные цифры и таблицы: [`reports/results.md`](reports/results.md).
 
-![distress rate](reports/figures/01_distress_rate.png)
-![Velesstroy forecast](reports/figures/03_velesstroy_forecast.png)
+![частота стресса](reports/figures/01_distress_rate.png)
+![прогноз Велесстрой](reports/figures/03_velesstroy_forecast.png)
 
-## Method
+## Метод
 
-1. **Ratios** (`src/ratios.py`) — 10 RSBU ratios recomputed from raw line items.
-2. **Early-warning system** (`src/ratios.py`) — 5 thresholds → 0–5 risk score →
-   `distressed` flag; aggregated to an annual breach dashboard.
-3. **Structural breaks** (`src/breaks.py`) — Chow test on pooled `ROA ~ year`,
-   scanning candidate crisis years.
-4. **Forecast** (`src/forecast.py`) — ARIMA(1,1,0) with a walk-forward MAPE backtest,
-   a residual-bootstrap CI (B = 10,000), and a Monte-Carlo scenario fan (10,000 sims).
+1. **Коэффициенты** (`src/ratios.py`) — 10 коэффициентов РСБУ, пересчитанных из строк отчётности.
+2. **Система раннего предупреждения** (`src/ratios.py`) — 5 порогов → балл риска 0–5 →
+   флаг «в стрессе»; агрегируется в годовую панель частоты нарушений.
+3. **Структурные сломы** (`src/breaks.py`) — тест Чоу для модели `ROA ~ год` с перебором
+   кандидатов на год кризиса.
+4. **Прогноз** (`src/forecast.py`) — ARIMA(1,1,0) с walk-forward бэктестом по MAPE,
+   доверительный интервал бутстрепом (B = 10 000) и сценарный веер Монте-Карло (10 000 симуляций).
 
-## Reproduce
+## Как воспроизвести
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python src/run_analysis.py          # regenerates reports/ + figures from the panel
+python src/run_analysis.py          # пересобирает reports/ и графики из панели
 ```
 
-The processed firm-year panel ships in `data/processed/`. To rebuild it from the
-~50 GB source database, download the per-year RFSD parquet files and run
-`python src/extract_rfsd.py --src <dir>` (see [`data/README.md`](data/README.md)).
+Готовая панель «фирма-год» лежит в `data/processed/`. Чтобы собрать её заново из исходной
+базы (~50 ГБ), скачайте погодовые parquet-файлы RFSD и запустите
+`python src/extract_rfsd.py --src <папка>` (см. [`data/README.md`](data/README.md)).
 
-## Data & license
+## Данные и лицензия
 
-Data: **RFSD**, CC BY 4.0 — Bondarkov, Ledenev & Skougarevskiy (2025),
+Данные: **RFSD**, CC BY 4.0 — Bondarkov, Ledenev & Skougarevskiy (2025),
 *Scientific Data*, doi:10.1038/s41597-025-05150-1 (HuggingFace `irlspbru/RFSD`).
-Code: MIT (see [LICENSE](LICENSE)).
-
----
-
-### Кратко (RU)
-
-Анализ финансового стресса 15 крупнейших застройщиков Москвы (2015–2024) на открытой
-базе РСБУ-отчётности RFSD. Показано, что классические нормативы платёжеспособности
-систематически «штрафуют» застройщиков из-за модели проектного финансирования
-(нарушение Кавт ~100% ежегодно), поэтому полезен не уровень, а **структурный слом** —
-тест Чоу находит значимый перелом в 2018–2020 (реформа эскроу/214-ФЗ, COVID).
-Прогноз выручки (ARIMA + Монте-Карло + бутстреп) воспроизводимо даёт MAPE 27%.
-Проект вырос из ВКР (РЭУ им. Плеханова).
+Код: MIT (см. [LICENSE](LICENSE)).

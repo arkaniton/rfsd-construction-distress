@@ -1,10 +1,10 @@
-# Results — Construction-Sector Financial Distress (RFSD)
+# Результаты — финансовый стресс в строительной отрасли (RFSD)
 
-Panel: **15 firms**, **2015–2024**, 137 firm-years (OKVED 41/42/43, Moscow region).
+Панель: **15 компаний**, **2015–2024**, 137 наблюдений «фирма-год» (ОКВЭД 41/42/43, Москва и область).
 
-## 1. Early-warning distress over time
+## 1. Динамика финансового стресса (раннее предупреждение)
 
-| year | firms | Ktl_lt_1_5 | Kavt_lt_0_3 | ROA_lt_2 | ROE_lt_10 | Kfl_gt_3 | mean_ews_score | distress_rate_% |
+| Год | Компаний | Ктл<1.5, % | Кавт<0.3, % | ROA<2, % | ROE<10, % | Кфл>3, % | Средний балл EWS | Доля в стрессе, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2015 | 13 | 76.9 | 92.3 | 61.5 | 15.4 | 76.9 | 3.23 | 84.6 |
 | 2016 | 13 | 84.6 | 100.0 | 61.5 | 23.1 | 100.0 | 3.69 | 100.0 |
@@ -17,11 +17,11 @@ Panel: **15 firms**, **2015–2024**, 137 firm-years (OKVED 41/42/43, Moscow reg
 | 2023 | 14 | 85.7 | 85.7 | 42.9 | 28.6 | 71.4 | 3.14 | 85.7 |
 | 2024 | 14 | 78.6 | 92.9 | 78.6 | 50.0 | 71.4 | 3.71 | 85.7 |
 
-Peak distress: **100%** of firms flagged in **2016** (mean EWS score 3.69).
+Пик стресса: **100%** компаний во флаге в **2016** году (средний балл EWS 3.69).
 
-## 2. Structural-break (Chow) tests on pooled ROA ~ year
+## 2. Тест Чоу на структурный слом (объединённая модель ROA ~ год)
 
-| breakpoint | yvar | n1 | n2 | F | p_value | significant_5pct |
+| Точка слома | Показатель | n до | n после | F | p-значение | Значим (5%) |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2018 | ROA | 39 | 98 | 3.451 | 0.0346 | True |
 | 2019 | ROA | 54 | 83 | 3.359 | 0.0378 | True |
@@ -30,15 +30,15 @@ Peak distress: **100%** of firms flagged in **2016** (mean EWS score 3.69).
 | 2022 | ROA | 96 | 41 | 2.777 | 0.0658 | False |
 | 2023 | ROA | 109 | 28 | 2.032 | 0.1351 | False |
 
-Strongest break at **2018** (F=3.451, p=0.0346, significant).
+Сильнейший слом в **2018** году (F=3.451, p=0.0346, значим).
 
-## 3. Velesstroy revenue forecast
+## 3. Прогноз выручки «Велесстрой»
 
-- Walk-forward backtest MAPE: **27.2%** over 4 years.
-- Bootstrap one-step forecast: **158.27 bn RUB** (95% CI 115.2–212.42, B=10000).
-- Monte-Carlo (10,000 sims) median for [2025, 2026]: [171.48, 172.66] bn RUB; 5–95% fan [[115.2, 93.06]] – [[212.42, 230.55]].
+- Walk-forward бэктест MAPE: **27.2%** за 4 года.
+- Прогноз на 1 год (бутстреп): **158.27 млрд ₽** (95% ДИ 115.2–212.42, B=10000).
+- Монте-Карло (10,000 симуляций), медиана на [2025, 2026]: [171.48, 172.66] млрд ₽; веер 5–95% [[115.2, 93.06]] – [[212.42, 230.55]].
 
-## Figures
+## Графики
 
 ![01_distress_rate.png](figures/01_distress_rate.png)
 ![02_indicator_breaches.png](figures/02_indicator_breaches.png)

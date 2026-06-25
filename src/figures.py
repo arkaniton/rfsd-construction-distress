@@ -19,10 +19,10 @@ def fig_distress_rate(vio, path="01_distress_rate.png"):
     ax.bar(vio["year"], vio["distress_rate_%"], color=NAVY, alpha=0.85)
     ax2 = ax.twinx()
     ax2.plot(vio["year"], vio["mean_ews_score"], color="#C0392B", marker="o", lw=2,
-             label="Mean EWS score")
-    ax.set_ylabel("Distressed firms, %"); ax2.set_ylabel("Mean EWS score (0–5)")
-    ax.set_xlabel("Year"); ax2.grid(False)
-    ax.set_title("Early-warning distress rate in Moscow construction, 2015–2024")
+             label="Средний балл EWS")
+    ax.set_ylabel("Компаний в стрессе, %"); ax2.set_ylabel("Средний балл EWS (0–5)")
+    ax.set_xlabel("Год"); ax2.grid(False)
+    ax.set_title("Доля застройщиков в финансовом стрессе, 2015–2024")
     ax2.legend(loc="upper left")
     fig.tight_layout(); fig.savefig(FIGDIR / path); plt.close(fig)
     return path
@@ -38,7 +38,7 @@ def fig_indicator_heatmap(vio, rule_names, path="02_indicator_breaches.png"):
         for j in range(M.shape[1]):
             ax.text(j, i, f"{M.values[i,j]:.0f}", ha="center", va="center",
                     color="white" if M.values[i, j] > 55 else "black", fontsize=8)
-    ax.set_title("Share of firms breaching each EWS indicator (%)")
+    ax.set_title("Доля компаний, нарушающих каждый индикатор EWS (%)")
     fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02)
     fig.tight_layout(); fig.savefig(FIGDIR / path); plt.close(fig)
     return path
@@ -46,13 +46,13 @@ def fig_indicator_heatmap(vio, rule_names, path="02_indicator_breaches.png"):
 
 def fig_forecast(series, mc, bt, path="03_velesstroy_forecast.png"):
     fig, ax = plt.subplots(figsize=(8.5, 4.6))
-    ax.plot(series.index, series.values, color=NAVY, marker="o", lw=2, label="Actual revenue")
+    ax.plot(series.index, series.values, color=NAVY, marker="o", lw=2, label="Факт. выручка")
     yrs = mc["years"]
-    ax.plot(yrs, mc["median"], color="#C0392B", marker="s", lw=2, label="MC median")
+    ax.plot(yrs, mc["median"], color="#C0392B", marker="s", lw=2, label="Медиана Монте-Карло")
     ax.fill_between(yrs, mc["p5"], mc["p95"], color="#C0392B", alpha=0.15,
-                    label="MC 5–95% scenario fan")
-    ax.set_title(f"Velesstroy revenue: ARIMA(1,1,0) forecast + Monte-Carlo "
-                 f"(backtest MAPE {bt['mape_%']}%)")
-    ax.set_xlabel("Year"); ax.set_ylabel("Revenue, bn RUB"); ax.legend()
+                    label="Сценарный веер 5–95%")
+    ax.set_title(f"Выручка «Велесстрой»: прогноз ARIMA(1,1,0) + Монте-Карло "
+                 f"(бэктест MAPE {bt['mape_%']}%)")
+    ax.set_xlabel("Год"); ax.set_ylabel("Выручка, млрд ₽"); ax.legend()
     fig.tight_layout(); fig.savefig(FIGDIR / path); plt.close(fig)
     return path

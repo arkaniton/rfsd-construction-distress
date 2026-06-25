@@ -1,44 +1,57 @@
-# Data dictionary
+# Словарь данных
 
-All processed tables are derived from the **Russian Financial Statements Database
-(RFSD)** — firm-level RSBU statements, released under **CC BY 4.0**
+Все обработанные таблицы получены из **RFSD (Russian Financial Statements Database)** —
+базы РСБУ-отчётности на уровне компаний, опубликованной под лицензией **CC BY 4.0**
 (Bondarkov, Ledenev & Skougarevskiy 2025, *Scientific Data*,
 doi:10.1038/s41597-025-05150-1; HuggingFace `irlspbru/RFSD`).
 
-Scope: the **15 largest Moscow-region construction developers** (OKVED 41/42/43),
-**2015–2024**. Re-create `panel_raw.csv` from the source parquet with
-`python src/extract_rfsd.py --src <dir>`.
+Охват: **15 крупнейших застройщиков Москвы и области** (ОКВЭД 41/42/43), **2015–2024**.
+Пересобрать `panel_raw.csv` из исходных parquet-файлов:
+`python src/extract_rfsd.py --src <папка>`.
 
-## `panel_raw.csv` — firm-year panel (137 rows)
-RSBU line items, thousand RUB unless noted.
+## `panel_raw.csv` — панель «фирма-год» (137 строк)
+Строки отчётности РСБУ, в тысячах рублей, если не указано иное.
 
-| column | RSBU line | meaning |
+| колонка | строка РСБУ | смысл |
 |---|---|---|
-| `inn` | — | taxpayer id (firm key) |
-| `Год` | — | reporting year |
-| `okved`, `region` | — | activity code / region |
-| `Выручка_тыс` | 2110 | revenue |
-| `ЧистПрибыль_тыс` | 2400 | net profit / loss |
-| `Баланс_тыс` | 1600 | total assets |
-| `Капитал_тыс` | 1300 | equity |
-| `КрОбяз_тыс` | 1500 | current liabilities |
-| `ДолгОбяз_тыс` | 1400 | long-term liabilities |
-| `ОборАктивы_тыс` | 1200 | current assets |
-| `ВнеобАктивы_тыс` | 1100 | non-current assets |
-| `ДебЗадолж_тыс` | 1230 | receivables |
-| `ДенСредства_тыс` | 1250 | cash |
-| `КФВ_тыс` | 1240 | short-term investments |
-| `Запасы_тыс` | 1210 | inventory |
-| `ПрибПродаж_тыс` | 2200 | operating (sales) profit |
+| `inn` | — | ИНН (ключ компании) |
+| `Год` | — | отчётный год |
+| `okved`, `region` | — | код деятельности / регион |
+| `Выручка_тыс` | 2110 | выручка |
+| `ЧистПрибыль_тыс` | 2400 | чистая прибыль / убыток |
+| `Баланс_тыс` | 1600 | итог активов (валюта баланса) |
+| `Капитал_тыс` | 1300 | собственный капитал |
+| `КрОбяз_тыс` | 1500 | краткосрочные обязательства |
+| `ДолгОбяз_тыс` | 1400 | долгосрочные обязательства |
+| `ОборАктивы_тыс` | 1200 | оборотные активы |
+| `ВнеобАктивы_тыс` | 1100 | внеоборотные активы |
+| `ДебЗадолж_тыс` | 1230 | дебиторская задолженность |
+| `ДенСредства_тыс` | 1250 | денежные средства |
+| `КФВ_тыс` | 1240 | краткосрочные финансовые вложения |
+| `Запасы_тыс` | 1210 | запасы |
+| `ПрибПродаж_тыс` | 2200 | прибыль от продаж |
 
 ## `ratios.csv`
-Pre-computed financial ratios + per-indicator pass/fail flags (`*_ok`). The project
-recomputes these from `panel_raw.csv` in `src/ratios.py`, so this file is a
-reference snapshot.
+Заранее посчитанные финансовые коэффициенты + флаги «норматив пройден/нет» (`*_ok`). Проект
+пересчитывает их из `panel_raw.csv` в `src/ratios.py`, поэтому этот файл — справочный снимок.
 
 ## `norm_violations_by_year.csv`
-Share of firms (%) breaching each solvency/profitability norm, by year.
+Доля компаний (%), нарушающих каждый норматив платёжеспособности/рентабельности, по годам.
 
 ## `registry_top15.csv`, `dyn_*.csv`
-Firm registry (coverage, revenue) and per-firm time series for current ratio,
-autonomy and ROA.
+Реестр компаний (покрытие, выручка) и погодовые ряды по текущей ликвидности, автономии и ROA.
+
+## Обозначения коэффициентов
+
+| код | коэффициент |
+|---|---|
+| `Кал` | абсолютной ликвидности |
+| `Кбл` | быстрой ликвидности |
+| `Ктл` | текущей ликвидности |
+| `Кавт` | автономии (финансовой независимости) |
+| `Кфл` | финансового рычага |
+| `Косос` | обеспеченности собственными оборотными средствами |
+| `Rпр` | рентабельность продаж, % |
+| `ROA` | рентабельность активов, % |
+| `ROE` | рентабельность собственного капитала, % |
+| `Коа` | оборачиваемость активов |
